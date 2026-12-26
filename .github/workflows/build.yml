@@ -6,7 +6,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, name: Mac }
+          - { os: macos-15-intel, name: Mac }   # builds for Apple Silicon and Intel; the Apple Silicon machines are often full
           - { os: windows-latest, name: Windows }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
@@ -28,6 +28,8 @@ jobs:
           cp -R "$(find build/CHAKALAKA_artefacts -name CHAKALAKA.vst3 | head -1)" pack/CHAKALAKA/
           if [ "$RUNNER_OS" = macOS ]; then
             cp -R "$(find build/CHAKALAKA_artefacts -name CHAKALAKA.component | head -1)" pack/CHAKALAKA/
+            lipo -archs pack/CHAKALAKA/CHAKALAKA.vst3/Contents/MacOS/CHAKALAKA
+            lipo -archs pack/CHAKALAKA/CHAKALAKA.component/Contents/MacOS/CHAKALAKA
             codesign --force --deep -s - pack/CHAKALAKA/CHAKALAKA.vst3 pack/CHAKALAKA/CHAKALAKA.component
             ditto -c -k --keepParent pack/CHAKALAKA CHAKALAKA-Mac.zip
           else
