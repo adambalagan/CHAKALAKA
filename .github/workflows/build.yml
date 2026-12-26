@@ -1,0 +1,37 @@
+name: Build CHAKALAKA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: Mac }
+          - { os: windows-latest, name: Windows }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCHAK_TESTS=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Test the sound, the window and the finished plugin
+        run: |
+          PLUG="$(pwd)/$(find build/CHAKALAKA_artefacts -name CHAKALAKA.vst3 | head -1)"
+          TEST="$(find build/chaktest_artefacts -type f \( -name chaktest -o -name chaktest.exe \) | head -1)"
+          if [ "$RUNNER_OS" = Windows ]; then PLUG="$(cygpath -w "$PLUG")"; fi
+          "$TEST" "$PLUG"
+      - name: Package
+        run: |
+          mkdir -p pack/CHAKALAKA && cp INSTALL.txt pack/CHAKALAKA/
+          cp -R "$(find build/CHAKALAKA_artefacts -name CHAKALAKA.vst3 | head -1)" pack/CHAKALAKA/
+          if [ "$RUNNER_OS" = macOS ]; then
+            cp -R "$(find build/CHAKALAKA_artefacts -name CHAKALAKA.component | head -1)" pack/CHAKALAKA/
+            codesign --force --deep -s - pack/CHAKALAKA/CHAKALAKA.vst3 pack/CHAKALAKA/CHAKALAKA.component
+            ditto -c -k --keepParent pack/CHAKALAKA CHAKALAKA-Mac.zip
+          else
+            7z a CHAKALAKA-Windows.zip ./pack/CHAKALAKA
+          fi
+      - uses: actions/upload-artifact@v6
+        with: { name: "CHAKALAKA-${{ matrix.name }}", path: "CHAKALAKA-*.zip", if-no-files-found: error }

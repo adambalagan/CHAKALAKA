@@ -1,0 +1,18 @@
+CHAKALAKA - dub siren
+
+WINDOWS
+1. Copy CHAKALAKA.vst3 to  C:\Program Files\Common Files\VST3
+2. In Ableton: Options > Preferences > Plug-Ins, switch on "Use VST3 Plug-In System Folders", then Rescan.
+
+MAC
+1. Copy CHAKALAKA.vst3 to  /Library/Audio/Plug-Ins/VST3
+   (optional) copy CHAKALAKA.component to  /Library/Audio/Plug-Ins/Components
+2. The plugin isn't signed with a paid Apple account, so macOS blocks it at first. Open Terminal and run:
+   sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/CHAKALAKA.vst3
+   (and the same with /Library/Audio/Plug-Ins/Components/CHAKALAKA.component if you copied it)
+3. In Ableton: Settings > Plug-Ins, switch on "Use VST3 Plug-In System Folders", then Rescan.
+
+PLAYING
+- Put it on a MIDI track. C3 in Ableton plays the patch at its own pitch.
+- Ctrl-click (Windows) or Cmd-click (Mac) a control to lock it. Patches and Reset leave locked controls alone.
+- Scroll over a knob, a button row or the filter graph to change it. Shift + scroll on the graph is resonance.
